@@ -14,16 +14,27 @@ import { ENABLEBANKING_API } from '../../config.ts';
 import type { EBTransaction } from './EBClient.ts';
 import EBClient from './EBClient.ts';
 
+// Some ASPSPs send a placeholder such as 1970-01-01 (the Unix epoch) in
+// booking_date while value_date carries the real date. Treat anything
+// unparseable or before 2000 as missing so the next field is used instead.
+function parseBankDate(value?: string | null): Date | undefined {
+  if (!value) return undefined;
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime()) || date.getUTCFullYear() < 2000)
+    return undefined;
+  return date;
+}
+
 function convertTransaction(
   sourceID: string,
   sourceAccountID: string,
   report: output<typeof ImportReport>,
   transaction: EBTransaction,
 ): output<typeof Transaction> | undefined {
-  const rawDate =
-    transaction.booking_date ||
-    transaction.value_date ||
-    transaction.transaction_date;
+  const date =
+    parseBankDate(transaction.booking_date) ??
+    parseBankDate(transaction.value_date) ??
+    parseBankDate(transaction.transaction_date);
 
   let amount = Math.abs(
     Math.round(parseFloat(transaction.transaction_amount.amount) * 100 || 0),
@@ -45,7 +56,7 @@ function convertTransaction(
 
   const result: Partial<output<typeof Transaction>> = {
     id: transaction.entry_reference ?? undefined,
-    date: rawDate ? new Date(rawDate) : undefined,
+    date,
     amount,
     currency: transaction.transaction_amount.currency,
     payee,
@@ -54,7 +65,7 @@ function convertTransaction(
   };
 
   let rejectionReason: string | undefined;
-  if (!result.date) rejectionReason = 'Missing date';
+  if (!result.date) rejectionReason = 'Missing or invalid date';
 
   if (rejectionReason) {
     report.rejectedTransactions.push({
