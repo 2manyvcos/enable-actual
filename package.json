@@ -25,7 +25,8 @@
     "client:build:force": "vite build",
     "client:preview": "vite preview",
     "lint": "eslint",
-    "prettify": "prettier . --write"
+    "prettify": "prettier . --write",
+    "postversion": "git commit -am$npm_package_version"
   },
   "dependencies": {
     "@actual-app/api": "^26.11.0",
