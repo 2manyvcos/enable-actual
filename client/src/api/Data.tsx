@@ -22,10 +22,15 @@ const dataProvider = new FetchProvider({
 });
 
 let sourceController: AbortController | undefined;
+let currentEventSource: EventSource | undefined;
 const nextEventSource = () => {
   sourceController?.abort();
+  // Aborting the controller only detaches the listeners: close the previous
+  // stream explicitly, otherwise it keeps reconnecting in the background.
+  currentEventSource?.close();
   sourceController = new AbortController();
   const eventSource = new EventSource(new URL('v1/events', apiURL));
+  currentEventSource = eventSource;
   eventSource.addEventListener(
     'error',
     () => {
