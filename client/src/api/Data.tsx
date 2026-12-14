@@ -49,10 +49,28 @@ const nextEventSource = () => {
 };
 
 const eventReceiver = new SSEReceiver(nextEventSource());
+// A page loaded in a background tab does not need the stream until it is shown.
+if (document.visibilityState === 'hidden') currentEventSource?.close();
 
-window.addEventListener('online', () => {
+const reconnect = () => {
   eventReceiver.setEventSource(nextEventSource());
   dataProvider.notify(undefined);
+};
+
+window.addEventListener('online', () => {
+  // A hidden tab reconnects when it becomes visible again.
+  if (document.visibilityState === 'visible') reconnect();
+});
+
+// Close the stream while the tab is hidden: an open request keeps scale-to-zero
+// hosts (Cloud Run, other serverless platforms) running and billed. Reconnect
+// and refresh the data when the tab is shown again.
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') {
+    currentEventSource?.close();
+  } else {
+    reconnect();
+  }
 });
 
 export default function Data({ children }: { children: ReactNode }) {
