@@ -1,5 +1,7 @@
 # Enable Actual
 
+> Actual Budget now has first party support for Enable Banking. Are you still using Enable Actual nonetheless? Please [tell me why](https://github.com/2manyvcos/enable-actual/discussions/42).
+
 **Import transactions from European banks into Actual Budget using Enable Banking.**
 
 <div style="display: flex; flex-wrap: wrap; gap: .5em; margin: 1.6em 0 -.3em">
