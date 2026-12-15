@@ -1,3 +1,4 @@
+> [!NOTE]
 > Actual Budget now has first party support for Enable Banking.
 >
 > Are you still using Enable Actual nonetheless? Please [share why](https://github.com/2manyvcos/enable-actual/discussions/42).
